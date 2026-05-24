@@ -1,4 +1,80 @@
 import { useState, useEffect, useCallback } from 'react';
+
+// Mobil engelleme ekranı
+function MobileBlock() {
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 99999,
+      background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
+      display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+      padding: '2rem', textAlign: 'center',
+      fontFamily: "'Inter', 'Segoe UI', sans-serif",
+    }}>
+      {/* Animated icon */}
+      <div style={{
+        width: 100, height: 100, marginBottom: '2rem',
+        background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
+        borderRadius: '24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 0 40px rgba(59,130,246,0.4)',
+        animation: 'pulse 2s infinite',
+      }}>
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      </div>
+
+      <h1 style={{
+        fontSize: '1.75rem', fontWeight: 800, color: '#f1f5f9',
+        marginBottom: '0.75rem', lineHeight: 1.2,
+      }}>
+        Masaüstü Gerekli
+      </h1>
+
+      <p style={{
+        fontSize: '1rem', color: '#94a3b8',
+        maxWidth: 320, lineHeight: 1.7,
+        marginBottom: '2rem',
+      }}>
+        Bu uygulama yalnızca <strong style={{ color: '#60a5fa' }}>bilgisayar</strong> üzerinden kullanılabilir. Lütfen bir masaüstü veya dizüstü bilgisayardan giriş yapınız.
+      </p>
+
+      <div style={{
+        display: 'flex', gap: '0.5rem', alignItems: 'center',
+        background: 'rgba(59,130,246,0.1)',
+        border: '1px solid rgba(59,130,246,0.3)',
+        borderRadius: '12px', padding: '0.75rem 1.25rem',
+      }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <span style={{ color: '#60a5fa', fontSize: '0.875rem', fontWeight: 500 }}>
+          Minimum ekran genişliği: 1024px
+        </span>
+      </div>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+          50% { box-shadow: 0 0 60px rgba(139,92,246,0.6); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  return isMobile;
+}
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { StoreProvider, useStore } from './store/StoreContext';
 import LoginScreen from './components/LoginScreen';
@@ -152,6 +228,10 @@ function AppContent() {
 }
 
 export default function App() {
+  const isMobile = useIsMobile();
+
+  if (isMobile) return <MobileBlock />;
+
   return (
     <StoreProvider>
       <BrowserRouter>
